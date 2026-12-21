@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>METROPOLIS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:25px;background:#0b1220;color:#edf4ff;font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
+header{text-align:center;margin:35px 0}
+h1{font-size:clamp(38px,9vw,65px);letter-spacing:8px;margin:0;color:#5ce1b9}
+.panel{background:#15243a;padding:22px;border-radius:16px;margin:18px 0}
+input,select{width:100%;padding:13px;margin:7px 0 15px;background:#0b1628;color:white;border:1px solid #38516f;border-radius:8px;font-size:16px}
+button{padding:13px 17px;border:0;border-radius:9px;background:#5ce1b9;color:#07131c;font-weight:bold;font-size:15px;cursor:pointer;margin:5px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#345273;color:white}
+.code{font-size:38px;letter-spacing:9px;text-align:center;color:#5ce1b9;padding:18px}
+.player{padding:12px;border-bottom:1px solid #38516f;display:flex;justify-content:space-between}
+.status{background:#0b1628;padding:12px;border-radius:8px;margin-top:12px;color:#b9c9dd}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>METROPOLIS</h1>
+<p>Baue dein Imperium. Werde zur Nummer 1.</p>
+</header>
+
+<section class="panel" id="setup">
+<h2>Spielerprofil</h2>
+<label>Dein Spielername</label>
+<input id="name" maxlength="18" placeholder="CityBoss">
+
+<label>Maximale Spielerzahl</label>
+<select id="max">
+<option value="2">2 Spieler</option>
+<option value="3">3 Spieler</option>
+<option value="4" selected>4 Spieler</option>
+<option value="5">5 Spieler</option>
+<option value="6">6 Spieler</option>
+</select>
+
+<label>Lobby-Code zum Beitreten</label>
+<input id="codeInput" maxlength="6" placeholder="123456" inputmode="numeric">
+
+<button id="create">Lobby erstellen</button>
+<button id="join" class="secondary">Beitreten</button>
+<div class="status" id="status">Verbinde …</div>
+</section>
+
+<section class="panel hidden" id="room">
+<h2>Deine Lobby</h2>
+<p>Teile diesen Code mit deinen Freunden:</p>
+<div class="code" id="code">------</div>
+<p id="info"></p>
+<h3>Spieler</h3>
+<div id="players"></div>
+<button id="ready" class="secondary">Bereit machen</button>
+<button id="start" class="hidden">Spiel starten</button>
+<div class="status" id="roomStatus">Warte auf Spieler …</div>
+<button id="leave" class="secondary">Ansicht verlassen</button>
+</section>
+</main>
+
+<script>
+const URL="https://daqvcywprgdcjukyfblf.supabase.co";
+const KEY="sb_publishable_7wcTBjsq31_fCdIp3lMuAA_fgx8fgGS";
+const db=window.supabase.createClient(URL,KEY);
+
+let user=null,lobby=null,channel=null,ready=false;
+
+const el=id=>document.getElementById(id);
+const say=(t,room=false)=>el(room?"roomStatus":"status").textContent=t;
+const username=()=>el("name").value.trim();
+
+async function login(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ if(session){user=session.user;return}
+ const result=await db.auth.signInAnonymously();
+ if(result.error)throw result.error;
+ user=result.data.user;
+}
+
+async function updateLobby(){
+ if(!lobby)return;
+ const {data:l,error}=await db.from("lobbies")
+ .select("id,code,host_id,max_players,status")
+ .eq("id",lobby.id).single();
+ if(error)throw error;
+
+ const {data:p,error:pe}=await db.from("players")
+ .select("user_id,username,is_ready")
+ .eq("lobby_id",lobby.id).order("joined_at");
+ if(pe)throw pe;
+
+ lobby=l;
+ const host=l.host_id===user.id;
+ const mine=p.find(x=>x.user_id===user.id);
+ ready=!!mine?.is_ready;
+
+ el("code").textContent=l.code;
+ el("info").textContent=`${p.length} von ${l.max_players} Spielern`;
+ el("players").innerHTML=p.map(x=>
+ `<div class="player"><b>${escapeText(x.username)}${x.user_id===l.host_id?" ★":""}${x.user_id===user.id?" (Du)":""}</b><span>${x.is_ready?"✅ Bereit":"⏳ Wartet"}</span></div>`
+ ).join("");
+
+ el("ready").textContent=ready?"Nicht mehr bereit":"Bereit machen";
+ el("ready").disabled=l.status!=="waiting";
+ el("start").classList.toggle("hidden",!host);
+ el("start").disabled=p.length<2||!p.every(x=>x.is_ready)||l.status!=="waiting";
+
+ if(l.status==="playing")say("Das Spiel wurde gestartet! Das Spielbrett folgt als nächster Entwicklungsschritt.",true);
+ else if(p.length<2)say("Warte auf mindestens einen weiteren Spieler.",true);
+ else if(!p.every(x=>x.is_ready))say("Warte, bis alle bereit sind.",true);
+ else say(host?"Alle bereit! Du kannst starten.":"Der Host kann jetzt starten.",true);
+}
+
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function openLobby(code){
+ const {data:l,error}=await db.from("lobbies")
+ .select("id,code,host_id,max_players,status").eq("code",code).single();
+ if(error)throw error;
+ lobby=l;
+ el("setup").classList.add("hidden");
+ el("room").classList.remove("hidden");
+
+ if(channel)await db.removeChannel(channel);
+ channel=db.channel("lobby-"+l.id)
+ .on("postgres_changes",{event:"*",schema:"public",table:"players",filter:"lobby_id=eq."+l.id},()=>updateLobby().catch(e=>say(e.message,true)))
+ .on("postgres_changes",{event:"*",schema:"public",table:"lobbies",filter:"id=eq."+l.id},()=>updateLobby().catch(e=>say(e.message,true)))
+ .subscribe();
+
+ await updateLobby();
+}
+
+el("create").onclick=async()=>{
+ try{
+ if(!username())throw Error("Bitte gib einen Spielernamen ein.");
+ el("create").disabled=true;say("Erstelle Lobby …");
+ await login();
+ const {data,error}=await db.rpc("create_lobby",{
+ p_username:username(),p_max_players:Number(el("max").value)
+ });
+ if(error)throw error;
+ await openLobby(data);
+ }catch(e){say(e.message)}
+ finally{el("create").disabled=false}
+};
+
+el("join").onclick=async()=>{
+ try{
+ if(!username())throw Error("Bitte gib einen Spielernamen ein.");
+ const code=el("codeInput").value.replace(/\D/g,"");
+ if(code.length!==6)throw Error("Der Code muss 6 Ziffern haben.");
+ el("join").disabled=true;say("Trete Lobby bei …");
+ await login();
+ const {error}=await db.rpc("join_lobby",{p_code:code,p_username:username()});
+ if(error)throw error;
+ await openLobby(code);
+ }catch(e){say(e.message)}
+ finally{el("join").disabled=false}
+};
+
+el("ready").onclick=async()=>{
+ try{
+ const {error}=await db.rpc("set_ready",{p_lobby_id:lobby.id,p_ready:!ready});
+ if(error)throw error;
+ await updateLobby();
+ }catch(e){say(e.message,true)}
+};
+
+el("start").onclick=async()=>{
+ try{
+ const {error}=await db.rpc("start_lobby",{p_lobby_id:lobby.id});
+ if(error)throw error;
+ await updateLobby();
+ }catch(e){say(e.message,true)}
+};
+
+el("leave").onclick=async()=>{
+ if(channel)await db.removeChannel(channel);
+ channel=null;lobby=null;
+ el("room").classList.add("hidden");
+ el("setup").classList.remove("hidden");
+ say("Du hast die Lobby-Ansicht verlassen.");
+};
+
+login().then(()=>say("Verbunden! Erstelle eine Lobby oder tritt bei."))
+.catch(e=>say("Verbindungsfehler: "+e.message));
+</script>
+</body>
+</html>
