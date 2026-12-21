@@ -74,29 +74,49 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <p>Baue dein Imperium. Werde zur Nummer 1.</p>
 </header>
 
+
 <section class="panel" id="setup">
-<h2>Spielerprofil</h2>
-<label>Dein Spielername</label>
-<input id="name" maxlength="18" placeholder="CityBoss">
 
-<label>Maximale Spielerzahl</label>
-<select id="max">
-<option value="2">2 Spieler</option>
-<option value="3">3 Spieler</option>
-<option value="4" selected>4 Spieler</option>
-<option value="5">5 Spieler</option>
-<option value="6">6 Spieler</option>
-</select>
+<div id="menuChoice">
+  <h2>Willkommen in METROPOLIS</h2>
+  <button id="showCreate">🏙️ Neue Stadt gründen</button>
+  <button id="showJoin" class="secondary">🔑 Stadt betreten</button>
+</div>
 
-<label>Lobby-Code zum Beitreten</label>
-<input id="codeInput" maxlength="6" placeholder="123456" inputmode="numeric">
+<div id="profileForm" class="hidden">
+  <h2 id="formTitle">Spielerprofil</h2>
 
-<button id="create">Lobby erstellen</button>
-<button id="join" class="secondary">Beitreten</button>
+  <label>Dein Spielername</label>
+  <input id="name" type="text" maxlength="18"
+  placeholder="CityBoss" autocomplete="nickname"
+  autocapitalize="words" enterkeyhint="done">
+
+  <div id="createOptions" class="hidden">
+    <label>Maximale Spielerzahl</label>
+    <select id="max">
+      <option value="2">2 Spieler</option>
+      <option value="3">3 Spieler</option>
+      <option value="4" selected>4 Spieler</option>
+      <option value="5">5 Spieler</option>
+      <option value="6">6 Spieler</option>
+    </select>
+    <button id="create">Lobby erstellen</button>
+  </div>
+
+  <div id="joinOptions" class="hidden">
+    <label>Lobby-Code</label>
+    <input id="codeInput" type="text" maxlength="6"
+    placeholder="123456" inputmode="numeric"
+    pattern="[0-9]*" enterkeyhint="done">
+    <button id="join" class="secondary">Beitreten</button>
+  </div>
+
+  <button id="backMenu" class="secondary">← Zurück</button>
+</div>
+
 <div class="status" id="status">Verbinde …</div>
 </section>
 
-<section class="panel hidden" id="room">
 <h2>Deine Lobby</h2>
 <p>Teile diesen Code mit deinen Freunden:</p>
 <div class="code" id="code">------</div>
@@ -239,6 +259,34 @@ el("leave").onclick=async()=>{
 
 login().then(()=>say("Verbunden! Erstelle eine Lobby oder tritt bei."))
 .catch(e=>say("Verbindungsfehler: "+e.message));
+  
+const menuChoice = document.getElementById("menuChoice");
+const profileForm = document.getElementById("profileForm");
+const createOptions = document.getElementById("createOptions");
+const joinOptions = document.getElementById("joinOptions");
+const formTitle = document.getElementById("formTitle");
+
+document.getElementById("showCreate").onclick = () => {
+  menuChoice.classList.add("hidden");
+  profileForm.classList.remove("hidden");
+  createOptions.classList.remove("hidden");
+  joinOptions.classList.add("hidden");
+  formTitle.textContent = "Neue Stadt gründen";
+};
+
+document.getElementById("showJoin").onclick = () => {
+  menuChoice.classList.add("hidden");
+  profileForm.classList.remove("hidden");
+  joinOptions.classList.remove("hidden");
+  createOptions.classList.add("hidden");
+  formTitle.textContent = "Stadt betreten";
+};
+
+document.getElementById("backMenu").onclick = () => {
+  profileForm.classList.add("hidden");
+  menuChoice.classList.remove("hidden");
+};
+
 </script>
 </body>
 </html>
