@@ -161,6 +161,38 @@ button:disabled{opacity:.4;cursor:not-allowed}
   from{opacity:0;transform:translateX(30px)}
   to{opacity:1;transform:translateX(0)}
 }
+ 
+.resource-dashboard{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:15px 0;
+}
+.resource-card{
+  background:#263b53;
+  border:1px solid #49617d;
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+}
+.resource-card strong{
+  display:block;
+  margin-bottom:8px;
+}
+.resource-card .amount{
+  font-size:25px;
+  font-weight:bold;
+  color:#55d6be;
+}
+.resource-card small{
+  display:block;
+  color:#ffd166;
+  margin-top:5px;
+}
+@media(max-width:600px){
+  .resource-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 
 </style>
 </head>
@@ -220,6 +252,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <strong id="turnNumber"></strong>
   </div>
   <div id="board"></div>
+  <div id="resourceDashboard" class="resource-dashboard"></div>
   <div id="decision" class="hidden">
     <h3 id="decisionTitle">Grundstück kaufen?</h3>
     <p id="decisionText"></p>
@@ -243,6 +276,7 @@ let lobbyPlayers = [];
 let gamePlayers = [];
 let gameState = null;
 let properties = [];
+let resources = [];
 let channel = null;
 let busy = false;
 
@@ -391,7 +425,28 @@ async function refreshAll(){
     .select("*").eq("lobby_id",lobby.id);
 
   if(!pr.error)properties=pr.data||[];
+  
+ const pr=await db.from("metropolis_properties")
+  .select("*").eq("lobby_id",lobby.id);
 
+if(!pr.error)properties=pr.data||[];
+
+// Ressourcen laden
+const res = await db.from("metropolis_game_resources")
+  .select("resource_type, amount, pending_amount")
+  .eq("lobby_id", lobby.id)
+  .eq("user_id", user.id);
+
+if(!res.error){
+  resources = res.data || [];
+}
+
+if(lobby.status==="playing"){
+  show("gamePanel");
+  renderGame();
+}else{
+  show("lobbyPanel");
+}
   if(lobby.status==="playing"){
     show("gamePanel");
     renderGame();
@@ -529,9 +584,34 @@ function subscribeLobby(){
 })
 .subscribe();
 }
+function renderResources(){
+  const dashboard = document.getElementById("resourceDashboard");
+  if(!dashboard) return;
 
+  const types = [
+    {id:"getreide", name:"🌾 Getreide"},
+    {id:"holz", name:"🪵 Holz"},
+    {id:"stahl", name:"⚙️ Stahl"},
+    {id:"energie", name:"⚡ Energie"}
+  ];
+
+  dashboard.innerHTML = types.map(type => {
+    const resource = resources.find(r => r.resource_type === type.id);
+    const amount = resource?.amount || 0;
+    const pending = resource?.pending_amount || 0;
+
+    return `
+      <div class="resource-card">
+        <strong>${type.name}</strong>
+        <div class="amount">${amount}</div>
+        <small>+ ${pending} vorgemerkt</small>
+      </div>
+    `;
+  }).join("");
+}
 function renderGame(){
   if(!gameState)return;
+  renderResources();
 
   const current=gamePlayers.find(p=>p.user_id===gameState.current_turn_user_id);
   const isMyTurn=gameState.current_turn_user_id===user.id;
