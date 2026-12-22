@@ -518,31 +518,40 @@ async function rollDice(){
   });
 
   busy=false;
+
   if(error){
     message("gameStatus",error.message);
+    await refreshAll();
     return;
   }
 
-  document.getElementById("dice").textContent=
-    ["","⚀","⚁","⚂","⚃","⚄","⚅"][data.dice]||"🎲";
-
-  if(data.purchase_pending){
-    message("gameStatus",`Du bist auf ${data.property_name} gelandet.`);
-  }else if(data.rent_paid){
-    message("gameStatus",`Du hast ${data.rent_paid} $ Miete bezahlt.`);
-  }else{
-    message("gameStatus",`Du hast eine ${data.dice} gewürfelt.`);
-  }
-
   await refreshAll();
+
+  const faces=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+  document.getElementById("dice").textContent=
+    faces[data.dice1]+" + "+faces[data.dice2];
+
+  if(data.status==="purchase"){
+    message("gameStatus",
+      `Du bist auf ${data.property_name} gelandet!`);
+  }else{
+    message("gameStatus",
+      `Du hast ${data.dice1+data.dice2} gewürfelt. Dein Zug ist beendet.`);
+  }
 }
 
 async function buyProperty(){
   if(busy)return;
   busy=true;
-  const {data,error}=await db.rpc("metropolis_buy_property",{
+
+  const property=properties.find(
+    p=>p.field_index===gameState.pending_field
+  );
+
+  const {error}=await db.rpc("metropolis_buy_property",{
     p_lobby_id:lobby.id
   });
+
   busy=false;
 
   if(error){
@@ -550,10 +559,11 @@ async function buyProperty(){
     return;
   }
 
-  message("gameStatus",data.property_name+" gehört jetzt dir!");
+  message("gameStatus",
+    property?`${property.property_name} gehört jetzt dir!`:"Grundstück gekauft!");
+
   await refreshAll();
 }
-
 async function declineProperty(){
   if(busy)return;
   busy=true;
@@ -565,7 +575,9 @@ async function declineProperty(){
   if(error){
     message("gameStatus",error.message);
     return;
-  }
+    message("gameStatus","Du hast das Grundstück abgelehnt.");
+  await refreshAll();
+}
 
   message("gameStatus","Du hast das Grundstück abgelehnt.");
   await refreshAll();
