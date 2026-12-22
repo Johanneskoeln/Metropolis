@@ -3,785 +3,573 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>METROPOLIS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #0b1220;
-  color: #edf4ff;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;background:#101827;color:#f5f7fb;
+  font-family:Arial,sans-serif
 }
-
-main {
-  max-width: 1200px;
-  margin: auto;
+main{max-width:1250px;margin:auto}
+h1{text-align:center;font-size:42px;letter-spacing:5px;color:#55d6be}
+h2{color:#55d6be}
+.panel{
+  background:#1b293d;border:1px solid #354760;
+  border-radius:15px;padding:22px;margin:15px 0
 }
-
-header {
-  text-align: center;
-  margin: 25px 0;
+input,select,button{
+  padding:12px;border-radius:8px;border:0;margin:5px;
+  font-size:15px
 }
-
-h1 {
-  font-size: clamp(38px, 8vw, 65px);
-  letter-spacing: 7px;
-  margin: 0;
-  color: #5ce1b9;
+input,select{background:#edf2f7;color:#152238}
+button{
+  background:#55d6be;color:#10212c;font-weight:bold;
+  cursor:pointer
 }
-
-.panel {
-  background: #15243a;
-  padding: 22px;
-  border-radius: 16px;
-  margin: 18px 0;
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#405675;color:white}
+.danger{background:#e76f51;color:white}
+.hidden{display:none!important}
+.status{color:#a9bdd3;min-height:24px}
+#lobbyCode{font-size:30px;letter-spacing:5px;color:#ffd166}
+#playersList{padding-left:20px;line-height:2}
+#board{
+  display:grid;grid-template-columns:repeat(9,minmax(65px,1fr));
+  grid-template-rows:repeat(9,minmax(75px,auto));
+  gap:4px;margin-top:18px
 }
-
-input, select {
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0 15px;
-  background: #0b1628;
-  color: white;
-  border: 1px solid #38516f;
-  border-radius: 8px;
-  font-size: 16px;
+.tile{
+  background:#263b53;border:1px solid #49617d;
+  border-radius:7px;padding:5px;text-align:center;
+  font-size:11px;display:flex;flex-direction:column;
+  justify-content:space-between;min-width:0;overflow:hidden
 }
-
-button {
-  padding: 13px 17px;
-  border: 0;
-  border-radius: 9px;
-  background: #5ce1b9;
-  color: #07131c;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-  margin: 5px;
+.tile .tile-name{font-weight:bold;font-size:11px}
+.tile .tile-price{color:#ffd166}
+.tile .tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.token{
+  font-size:20px;background:#101827;border-radius:50%;
+  padding:2px;line-height:1.2
 }
-
-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+.center{
+  grid-column:2/9;grid-row:2/9;background:#17263a;
+  border:1px solid #354760;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:15px;text-align:center
 }
-
-.secondary {
-  background: #345273;
-  color: white;
+.center h2{font-size:34px;letter-spacing:4px}
+#dice{font-size:65px;margin:10px}
+#gameInfo{font-size:17px;line-height:1.7}
+#decision{
+  background:#3a2f21;border:1px solid #987a3c;
+  border-radius:12px;padding:15px;margin-top:12px
 }
-
-.hidden { display: none !important; }
-.full { width: 100%; }
-
-.code {
-  font-size: 38px;
-  letter-spacing: 9px;
-  text-align: center;
-  color: #5ce1b9;
-  padding: 18px;
+.player-row{
+  display:flex;justify-content:space-between;gap:10px;
+  border-bottom:1px solid #354760;padding:7px
 }
-
-.player {
-  padding: 12px;
-  border-bottom: 1px solid #38516f;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.status {
-  background: #0b1628;
-  padding: 12px;
-  border-radius: 8px;
-  margin-top: 12px;
-  color: #b9c9dd;
-}
-
-/* SPIELBRETT */
-
-.game-panel {
-  margin-top: 25px;
-}
-
-.board {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  grid-template-rows: repeat(9, minmax(65px, 1fr));
-  gap: 5px;
-  width: 100%;
-  aspect-ratio: 1;
-  background: #091321;
-  padding: 8px;
-  border-radius: 16px;
-}
-
-.tile {
-  background: #1d3450;
-  border: 1px solid #45617d;
-  border-radius: 7px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 3px;
-  font-size: clamp(8px, 1.1vw, 13px);
-  font-weight: bold;
-  overflow: hidden;
-  position: relative;
-}
-
-.tile .number {
-  color: #a9bfd5;
-  font-size: 10px;
-}
-
-.tile .symbol {
-  font-size: clamp(15px, 2vw, 24px);
-  margin: 3px;
-}
-
-.tile.property { border-top: 5px solid #36b9a0; }
-.tile.event { background: #49365e; }
-.tile.special { background: #73512c; }
-.tile.start { background: #176b58; }
-
-.tile.active {
-  outline: 3px solid #5ce1b9;
-  box-shadow: 0 0 15px #5ce1b9;
-}
-
-.token {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  font-size: 18px;
-}
-
-.board-center {
-  grid-column: 2 / 9;
-  grid-row: 2 / 9;
-  background: radial-gradient(circle, #203b59, #101e31);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 12px;
-}
-
-.board-center h2 {
-  color: #5ce1b9;
-  font-size: clamp(18px, 3vw, 35px);
-  letter-spacing: 3px;
-}
-
-.dice {
-  font-size: 55px;
-  margin: 10px;
-}
-
-.resources {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.resource {
-  background: #0b1628;
-  border: 1px solid #45617d;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 13px;
-}
-
-@media (max-width: 600px) {
-  body { padding: 8px; }
-
-  .panel { padding: 14px; }
-
-  h1 {
-    font-size: 36px;
-    letter-spacing: 4px;
-  }
-
-  button {
-    width: 100%;
-    min-height: 48px;
-    margin: 5px 0;
-  }
-
-  .code {
-    font-size: 30px;
-    letter-spacing: 6px;
-  }
-
-  .board {
-    gap: 2px;
-    padding: 4px;
-    grid-template-rows: repeat(9, minmax(35px, 1fr));
-  }
-
-  .tile {
-    border-radius: 4px;
-    padding: 1px;
-  }
-
-  .tile .number { font-size: 8px; }
-  .tile .symbol { font-size: 14px; }
-  .token { font-size: 12px; }
-
-  .board-center { padding: 5px; }
-  .dice { font-size: 35px; }
-
-  .resource {
-    font-size: 10px;
-    padding: 5px;
-  }
+.owned{border:2px solid #ffd166}
+@media(max-width:700px){
+  body{padding:7px}
+  h1{font-size:30px}
+  #board{grid-template-columns:repeat(9,minmax(38px,1fr));gap:2px}
+  .tile{padding:2px;font-size:9px;min-height:65px}
+  .tile .tile-name{font-size:9px}
+  .token{font-size:14px}
+  .center h2{font-size:20px}
+  #dice{font-size:42px}
 }
 </style>
 </head>
 
 <body>
 <main>
+<h1>METROPOLIS</h1>
 
-<header>
-  <h1>METROPOLIS</h1>
-  <p>Baue dein Imperium. Werde zur Nummer 1.</p>
-</header>
+<section id="loginPanel" class="panel">
+  <h2>Dein Spielerprofil</h2>
+  <input id="username" maxlength="16" placeholder="Dein Spielername">
+  <button onclick="enterGame()">Weiter</button>
+  <p id="loginStatus" class="status"></p>
+</section>
 
-<!-- SPIELERPROFIL UND MENÜ -->
+<section id="menuPanel" class="panel hidden">
+  <h2>Spielmodus</h2>
+  <button onclick="showCreate()">Spiel erstellen</button>
+  <button class="secondary" onclick="showJoin()">Spiel beitreten</button>
 
-<section class="panel" id="setup">
-
-  <div id="profileStep">
-    <h2>Spielerprofil</h2>
-    <p>Wie möchtest du in METROPOLIS heißen?</p>
-    <label>Dein Spielername</label>
-    <input id="name" type="text" maxlength="18" placeholder="CityBoss">
-
-    <button id="profileNext" class="full">Weiter →</button>
-  </div>
-
-  <div id="modeStep" class="hidden">
-    <h2>Was möchtest du machen?</h2>
-    <button id="chooseCreate" class="full">🏙️ Neue Stadt gründen</button>
-    <button id="chooseJoin" class="secondary full">🔑 Einer Stadt beitreten</button>
-    <button id="backProfile" class="secondary full">← Zurück</button>
-  </div>
-
-  <div id="createForm" class="hidden">
-    <h2>Neue Stadt gründen</h2>
-    <label>Maximale Spielerzahl</label>
-    <select id="max">
+  <div id="createArea" class="hidden">
+    <h3>Neue Lobby</h3>
+    <label>Maximale Spieler:</label>
+    <select id="maxPlayers">
       <option value="2">2 Spieler</option>
       <option value="3">3 Spieler</option>
       <option value="4" selected>4 Spieler</option>
       <option value="5">5 Spieler</option>
       <option value="6">6 Spieler</option>
     </select>
-    <button id="create" class="full">Lobby erstellen</button>
-    <button id="backCreate" class="secondary full">← Zurück</button>
+    <button onclick="createLobby()">Lobby erstellen</button>
   </div>
 
-  <div id="joinForm" class="hidden">
-    <h2>Stadt betreten</h2>
-    <p>Gib den sechsstelligen Lobby-Code ein.</p>
-    <label>Lobby-Code</label>
-    <input id="codeInput" type="text" maxlength="6" placeholder="123456" inputmode="numeric">
-    <button id="join" class="secondary full">Beitreten</button>
-    <button id="backJoin" class="secondary full">← Zurück</button>
+  <div id="joinArea" class="hidden">
+    <h3>Lobby beitreten</h3>
+    <input id="joinCode" maxlength="6" placeholder="6-stelliger Code">
+    <button onclick="joinLobby()">Beitreten</button>
   </div>
-
-  <div class="status" id="status">Verbinde …</div>
+  <p id="menuStatus" class="status"></p>
 </section>
 
-<!-- LOBBY -->
-
-<section class="panel hidden" id="room">
-  <h2>Deine Lobby</h2>
-  <p>Teile diesen Code mit deinen Freunden:</p>
-  <div class="code" id="code">------</div>
-  <p id="info"></p>
-
+<section id="lobbyPanel" class="panel hidden">
+  <h2>Warteraum</h2>
+  <p>Lobby-Code:</p>
+  <div id="lobbyCode">------</div>
+  <p id="lobbyCount" class="status"></p>
   <h3>Spieler</h3>
-  <div id="players"></div>
-
-  <button id="ready" class="secondary full">Bereit machen</button>
-  <button id="start" class="hidden full">Spiel starten</button>
-
-  <div class="status" id="roomStatus">Warte auf Spieler …</div>
-  <button id="leave" class="secondary full">Lobby verlassen</button>
+  <div id="playersList"></div>
+  <button id="readyButton" onclick="toggleReady()">Bereit machen</button>
+  <button id="startButton" onclick="startGame()" class="hidden">Spiel starten</button>
+  <p id="lobbyStatus" class="status"></p>
 </section>
 
-<!-- SPIELBRETT -->
-
-<section class="panel game-panel hidden" id="game">
-  <h2>🏙️ METROPOLIS – Das Spielfeld</h2>
-  <p id="turnInfo">Dein Zug</p>
-
-  <div class="board" id="board">
-
-    <div class="board-center">
-      <h2>METROPOLIS</h2>
-      <p>Baue dein Imperium.</p>
-
-      <div class="dice" id="dice">🎲</div>
-      <button id="rollDice">Würfeln</button>
-      <p id="moveInfo">Warte auf deinen ersten Wurf.</p>
-
-      <div class="resources">
-        <div class="resource">🪵 Holz: 0</div>
-        <div class="resource">🔩 Stahl: 0</div>
-        <div class="resource">⚡ Energie: 0</div>
-        <div class="resource">💰 Geld: 1500</div>
-      </div>
-    </div>
-
+<section id="gamePanel" class="panel hidden">
+  <div class="player-row">
+    <strong id="turnInfo">Warte auf Spielstand …</strong>
+    <strong id="turnNumber"></strong>
   </div>
+  <div id="board"></div>
+  <div id="decision" class="hidden">
+    <h3 id="decisionTitle">Grundstück kaufen?</h3>
+    <p id="decisionText"></p>
+    <button onclick="buyProperty()">Kaufen</button>
+    <button class="secondary" onclick="declineProperty()">Ablehnen</button>
+  </div>
+  <p id="gameStatus" class="status"></p>
 </section>
-
 </main>
 
 <script>
 const SUPABASE_URL = "https://daqvcywprgdcjukyfblf.supabase.co";
-const KEY = "sb_publishable_7wcTBjsq31_fCdIp3lMuAA_fgx8fgGS";
-
-const db = window.supabase.createClient(SUPABASE_URL, KEY);
+const SUPABASE_KEY = "sb_publishable_7wcTBjsq31_fCdIp3lMuAA_fgx8fgGS";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user = null;
+let username = "";
 let lobby = null;
+let lobbyPlayers = [];
+let gamePlayers = [];
+let gameState = null;
+let properties = [];
 let channel = null;
-let ready = false;
-
-const el = id => document.getElementById(id);
-const say = (t, room = false) =>
-  el(room ? "roomStatus" : "status").textContent = t;
-
-const username = () => el("name").value.trim();
-
-// MENÜ
-
-function showStep(step) {
-  ["profileStep", "modeStep", "createForm", "joinForm"]
-    .forEach(id => el(id).classList.add("hidden"));
-
-  el(step).classList.remove("hidden");
-}
-
-el("profileNext").onclick = () => {
-  if (!username()) {
-    say("Bitte gib zuerst deinen Spielernamen ein.");
-    return;
-  }
-  showStep("modeStep");
-  say("Wähle deinen Spielmodus.");
-};
-
-el("chooseCreate").onclick = () => {
-  showStep("createForm");
-  say("Lege deine neue Stadt an.");
-};
-
-el("chooseJoin").onclick = () => {
-  showStep("joinForm");
-  say("Gib den Lobby-Code ein.");
-};
-
-el("backProfile").onclick = () => showStep("profileStep");
-el("backCreate").onclick = () => showStep("modeStep");
-el("backJoin").onclick = () => showStep("modeStep");
-
-// ANMELDUNG
-
-async function login() {
-  const { data: { session }, error } =
-    await db.auth.getSession();
-
-  if (error) throw error;
-
-  if (session) {
-    user = session.user;
-    return;
-  }
-
-  const result = await db.auth.signInAnonymously();
-
-  if (result.error) throw result.error;
-
-  user = result.data.user;
-}
-
-// SICHERE TEXTANZEIGE
-
-function escapeText(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-// SPIELBRETT
+let busy = false;
 
 const fields = [
-  ["START", "🏁", "start"],
-  ["Hafenviertel", "🏠", "property"],
-  ["Ereignis", "❓", "event"],
-  ["Parkallee", "🌳", "property"],
-  ["Stahlwerk", "🔩", "property"],
-  ["Marktplatz", "🏪", "special"],
-  ["Technologiepark", "💻", "property"],
-  ["Ereignis", "❓", "event"],
-  ["Innenstadt", "🏙️", "property"],
-  ["Bahnhof", "🚆", "special"],
-  ["Energiepark", "⚡", "property"],
-  ["Wohnviertel", "🏠", "property"],
-  ["Ereignis", "❓", "event"],
-  ["Bürozentrum", "🏢", "property"],
-  ["Baustelle", "🏗️", "special"],
-  ["Finanzviertel", "🏦", "property"],
-  ["Hafen", "🚢", "special"],
-  ["Industriegebiet", "🏭", "property"],
-  ["Ereignis", "❓", "event"],
-  ["Solarpark", "☀️", "property"],
-  ["Wohnpark", "🏘️", "property"],
-  ["Marktplatz", "🏪", "special"],
-  ["Wolkenkratzer", "🌆", "property"],
-  ["Ereignis", "❓", "event"],
-  ["Universität", "🎓", "property"],
-  ["Bahnhof", "🚆", "special"],
-  ["Geschäftsviertel", "🏬", "property"],
-  ["Forschungszentrum", "🔬", "property"],
-  ["Ereignis", "❓", "event"],
-  ["Kraftwerk", "⚡", "property"],
-  ["Flughafen", "✈️", "special"],
-  ["Luxusviertel", "💎", "property"]
+  {n:"START",p:0},{n:"Hafenviertel",p:100},{n:"Ereignis",p:0},
+  {n:"Parkallee",p:120},{n:"Stahlwerk",p:160},{n:"Marktplatz",p:140},
+  {n:"Technologiepark",p:220},{n:"Ereignis",p:0},{n:"Innenstadt",p:260},
+  {n:"Bahnhof",p:0},{n:"Energiepark",p:180},{n:"Wohnviertel",p:150},
+  {n:"Ereignis",p:0},{n:"Bürozentrum",p:240},{n:"Baustelle",p:0},
+  {n:"Finanzviertel",p:280},{n:"Hafen",p:200},{n:"Industriegebiet",p:190},
+  {n:"Ereignis",p:0},{n:"Solarpark",p:210},{n:"Wohnpark",p:170},
+  {n:"Marktplatz Süd",p:230},{n:"Wolkenkratzer",p:350},{n:"Ereignis",p:0},
+  {n:"Universität",p:250},{n:"Bahnhof",p:0},{n:"Geschäftsviertel",p:270},
+  {n:"Forschungszentrum",p:300},{n:"Ereignis",p:0},{n:"Kraftwerk",p:290},
+  {n:"Flughafen",p:320},{n:"Luxusviertel",p:400}
 ];
 
-let position = 0;
+const emojis = ["🚗","🚕","🚙","🚓","🏎️","🚐"];
 
-function buildBoard() {
-  const board = el("board");
-  const positions = [];
+function show(id){
+  ["loginPanel","menuPanel","lobbyPanel","gamePanel"].forEach(x=>
+    document.getElementById(x).classList.add("hidden")
+  );
+  document.getElementById(id).classList.remove("hidden");
+}
 
-  // Obere Seite: 1–9
-  for (let col = 1; col <= 9; col++) {
-    positions.push([1, col]);
+function message(id,text){
+  document.getElementById(id).textContent=text;
+}
+
+async function enterGame(){
+  username=document.getElementById("username").value.trim();
+  if(username.length<2){
+    message("loginStatus","Bitte gib einen Namen mit mindestens 2 Zeichen ein.");
+    return;
   }
 
-  // Rechte Seite: 10–16
-  for (let row = 2; row <= 8; row++) {
-    positions.push([row, 9]);
+  message("loginStatus","Verbinde mit METROPOLIS …");
+  let result=await db.auth.getSession();
+
+  if(result.data.session){
+    user=result.data.session.user;
+  }else{
+    const sign=await db.auth.signInAnonymously();
+    if(sign.error){
+      message("loginStatus",sign.error.message);
+      return;
+    }
+    user=sign.data.user;
   }
 
-  // Untere Seite: 17–25
-  for (let col = 9; col >= 1; col--) {
-    positions.push([9, col]);
+  show("menuPanel");
+}
+
+function showCreate(){
+  document.getElementById("createArea").classList.remove("hidden");
+  document.getElementById("joinArea").classList.add("hidden");
+}
+function showJoin(){
+  document.getElementById("joinArea").classList.remove("hidden");
+  document.getElementById("createArea").classList.add("hidden");
+}
+
+async function createLobby(){
+  message("menuStatus","Erstelle Lobby …");
+  const {error}=await db.rpc("create_lobby",{
+    p_username:username,
+    p_max_players:Number(document.getElementById("maxPlayers").value)
+  });
+  if(error){
+    message("menuStatus",error.message);
+    return;
   }
 
-  // Linke Seite: 26–32
-  for (let row = 8; row >= 2; row--) {
-    positions.push([row, 1]);
+  const result=await db.from("lobbies")
+    .select("*").eq("host_id",user.id)
+    .eq("status","waiting")
+    .order("created_at",{ascending:false}).limit(1).single();
+
+  if(result.error){
+    message("menuStatus","Lobby erstellt, aber konnte nicht geladen werden: "+result.error.message);
+    return;
+  }
+  await openLobby(result.data);
+}
+
+async function joinLobby(){
+  const code=document.getElementById("joinCode").value.trim();
+  if(!/^\d{6}$/.test(code)){
+    message("menuStatus","Bitte gib einen 6-stelligen Code ein.");
+    return;
   }
 
-  fields.forEach((field, i) => {
-    const tile = document.createElement("div");
+  message("menuStatus","Trete Lobby bei …");
+  const {error}=await db.rpc("join_lobby",{
+    p_code:code,
+    p_username:username
+  });
+  if(error){
+    message("menuStatus",error.message);
+    return;
+  }
 
-    tile.className = "tile " + field[2];
-    tile.style.gridRow = positions[i][0];
-    tile.style.gridColumn = positions[i][1];
-    tile.id = "field-" + i;
+  const membership=await db.from("players")
+    .select("lobby_id").eq("user_id",user.id)
+    .order("joined_at",{ascending:false}).limit(1).single();
 
-    tile.innerHTML = `
-      <span class="number">${i + 1}</span>
-      <span class="symbol">${field[1]}</span>
-      <span>${field[0]}</span>
-      <span class="token hidden" id="token-${i}">🚗</span>
-    `;
+  if(membership.error){
+    message("menuStatus",membership.error.message);
+    return;
+  }
 
+  const result=await db.from("lobbies")
+    .select("*").eq("id",membership.data.lobby_id).single();
+
+  if(result.error){
+    message("menuStatus",result.error.message);
+    return;
+  }
+  await openLobby(result.data);
+}
+
+async function openLobby(data){
+  lobby=data;
+  document.getElementById("lobbyCode").textContent=lobby.code;
+  show("lobbyPanel");
+  await refreshAll();
+  subscribeLobby();
+}
+
+async function refreshAll(){
+  if(!lobby)return;
+  await loadLobbyPlayers();
+
+  const state=await db.from("metropolis_game_state")
+    .select("*").eq("lobby_id",lobby.id).maybeSingle();
+
+  if(!state.error)gameState=state.data;
+
+  const gp=await db.from("metropolis_game_players")
+    .select("*").eq("lobby_id",lobby.id).order("turn_order");
+
+  if(!gp.error)gamePlayers=gp.data||[];
+
+  const pr=await db.from("metropolis_properties")
+    .select("*").eq("lobby_id",lobby.id);
+
+  if(!pr.error)properties=pr.data||[];
+
+  if(lobby.status==="playing"){
+    show("gamePanel");
+    renderGame();
+  }else{
+    show("lobbyPanel");
+  }
+}
+
+async function loadLobbyPlayers(){
+  const result=await db.from("players")
+    .select("*").eq("lobby_id",lobby.id).order("joined_at");
+
+  if(result.error){
+    message("lobbyStatus",result.error.message);
+    return;
+  }
+
+  lobbyPlayers=result.data||[];
+  renderLobby();
+}
+
+function renderLobby(){
+  document.getElementById("lobbyCount").textContent=
+    `${lobbyPlayers.length} / ${lobby.max_players} Spieler`;
+
+  const list=document.getElementById("playersList");
+  list.innerHTML="";
+
+  lobbyPlayers.forEach(p=>{
+    const row=document.createElement("div");
+    row.className="player-row";
+    const name=document.createElement("span");
+    name.textContent=p.username+(p.user_id===lobby.host_id?" (Host)":"");
+    const ready=document.createElement("strong");
+    ready.textContent=p.is_ready?"Bereit ✓":"Noch nicht bereit";
+    row.append(name,ready);
+    list.appendChild(row);
+  });
+
+  const me=lobbyPlayers.find(p=>p.user_id===user.id);
+  document.getElementById("readyButton").textContent=
+    me&&me.is_ready?"Nicht mehr bereit":"Bereit machen";
+
+  const allReady=lobbyPlayers.length>=2&&lobbyPlayers.every(p=>p.is_ready);
+  const isHost=lobby.host_id===user.id;
+  document.getElementById("startButton").classList.toggle("hidden",!isHost||!allReady);
+}
+
+async function toggleReady(){
+  const me=lobbyPlayers.find(p=>p.user_id===user.id);
+  const {error}=await db.rpc("set_ready",{
+    p_lobby_id:lobby.id,
+    p_ready:!(me&&me.is_ready)
+  });
+  if(error)message("lobbyStatus",error.message);
+  else await refreshAll();
+}
+
+async function startGame(){
+  message("lobbyStatus","Spiel wird gestartet …");
+  const {error}=await db.rpc("start_lobby",{p_lobby_id:lobby.id});
+  if(error){
+    message("lobbyStatus",error.message);
+    return;
+  }
+  await refreshAll();
+}
+
+function subscribeLobby(){
+  if(channel)db.removeChannel(channel);
+
+  channel=db.channel("metropolis-"+lobby.id)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"players",
+      filter:"lobby_id=eq."+lobby.id
+    },refreshAll)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"lobbies",
+      filter:"id=eq."+lobby.id
+    },async()=>{
+      const result=await db.from("lobbies").select("*")
+        .eq("id",lobby.id).single();
+      if(!result.error){
+        lobby=result.data;
+        await refreshAll();
+      }
+    })
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"metropolis_game_state",
+      filter:"lobby_id=eq."+lobby.id
+    },refreshAll)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"metropolis_game_players",
+      filter:"lobby_id=eq."+lobby.id
+    },refreshAll)
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"metropolis_properties",
+      filter:"lobby_id=eq."+lobby.id
+    },refreshAll)
+    .subscribe();
+}
+
+function renderGame(){
+  if(!gameState)return;
+
+  const current=gamePlayers.find(p=>p.user_id===gameState.current_turn_user_id);
+  const isMyTurn=gameState.current_turn_user_id===user.id;
+
+  document.getElementById("turnInfo").textContent=
+    current?(isMyTurn?"Du bist an der Reihe!":"Am Zug: "+(lobbyPlayers.find(p=>p.user_id===current.user_id)?.username||"Spieler")):"Spiel lädt …";
+
+  document.getElementById("turnNumber").textContent=
+    "Runde "+gameState.turn_number;
+
+  const board=document.getElementById("board");
+  board.innerHTML="";
+
+  fields.forEach((field,index)=>{
+    const tile=document.createElement("div");
+    tile.className="tile";
+
+    const coords=boardCoordinates(index);
+    tile.style.gridColumn=coords[0];
+    tile.style.gridRow=coords[1];
+
+    const name=document.createElement("div");
+    name.className="tile-name";
+    name.textContent=field.n;
+
+    const price=document.createElement("div");
+    price.className="tile-price";
+    price.textContent=field.p?field.p+" $":"";
+
+    const tokens=document.createElement("div");
+    tokens.className="tokens";
+
+    gamePlayers.filter(p=>p.position===index).forEach(p=>{
+      const token=document.createElement("span");
+      token.className="token";
+      token.textContent=emojis[p.turn_order-1]||"🚗";
+      token.title=lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
+      tokens.appendChild(token);
+    });
+
+    const property=properties.find(p=>p.field_index===index);
+    if(property&&property.owner_user_id){
+      tile.classList.add("owned");
+      const owner=document.createElement("small");
+      owner.textContent="Besitzer: "+
+        (lobbyPlayers.find(p=>p.user_id===property.owner_user_id)?.username||"Spieler");
+      tile.appendChild(owner);
+    }
+
+    tile.append(name,price,tokens);
     board.appendChild(tile);
   });
 
-  updateToken();
-}
+  const center=document.createElement("div");
+  center.className="center";
+  center.innerHTML="<h2>METROPOLIS</h2><div id='dice'>🎲</div><div id='gameInfo'></div><button id='rollButton' onclick='rollDice()'>WÜRFELN</button>";
+  board.appendChild(center);
 
-function updateToken() {
-  for (let i = 0; i < fields.length; i++) {
-    el("token-" + i).classList.add("hidden");
-    el("field-" + i).classList.remove("active");
-  }
+  const info=document.getElementById("gameInfo");
+  info.innerHTML=gamePlayers.map(p=>{
+    const n=lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
+    return `<div>${escapeHtml(n)}: ${p.money} $</div>`;
+  }).join("");
 
-  el("token-" + position).classList.remove("hidden");
-  el("field-" + position).classList.add("active");
+  const rollButton=document.getElementById("rollButton");
+  rollButton.disabled=!isMyTurn||gameState.pending_field!==null||busy;
+  rollButton.textContent=isMyTurn?"WÜRFELN":"WARTEN …";
 
-  el("moveInfo").textContent =
-    "Du stehst auf Feld " + (position + 1) +
-    ": " + fields[position][0];
-}
-
-el("rollDice").onclick = () => {
-  const roll = Math.floor(Math.random() * 6) + 1;
-  const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
-
-  el("dice").textContent = diceFaces[roll - 1];
-
-  const oldPosition = position;
-  position = (position + roll) % 32;
-
-  if (position < oldPosition) {
-    el("moveInfo").textContent =
-      "Du hast START passiert!";
-  }
-
-  updateToken();
-  el("turnInfo").textContent =
-    "Du hast eine " + roll + " gewürfelt.";
-};
-
-buildBoard();
-
-// LOBBY AKTUALISIEREN
-
-async function updateLobby() {
-  if (!lobby) return;
-
-  const { data: l, error } = await db
-    .from("lobbies")
-    .select("id,code,host_id,max_players,status")
-    .eq("id", lobby.id)
-    .single();
-
-  if (error) throw error;
-
-  const { data: p, error: pe } = await db
-    .from("players")
-    .select("user_id,username,is_ready")
-    .eq("lobby_id", lobby.id)
-    .order("joined_at");
-
-  if (pe) throw pe;
-
-  lobby = l;
-
-  const host = l.host_id === user.id;
-  const mine = p.find(x => x.user_id === user.id);
-  ready = !!mine?.is_ready;
-
-  el("code").textContent = l.code;
-  el("info").textContent =
-    `${p.length} von ${l.max_players} Spielern`;
-
-  el("players").innerHTML = p.map(x =>
-    `<div class="player">
-      <b>${escapeText(x.username)}${x.user_id === l.host_id ? " ★" : ""}${x.user_id === user.id ? " (Du)" : ""}</b>
-      <span>${x.is_ready ? "✅ Bereit" : "⏳ Wartet"}</span>
-    </div>`
-  ).join("");
-
-  el("ready").textContent =
-    ready ? "Nicht mehr bereit" : "Bereit machen";
-
-  el("ready").disabled = l.status !== "waiting";
-
-  el("start").classList.toggle("hidden", !host);
-
-  el("start").disabled =
-    p.length < 2 ||
-    !p.every(x => x.is_ready) ||
-    l.status !== "waiting";
-
-  if (l.status === "playing") {
-    say("METROPOLIS wurde gestartet!", true);
-    el("game").classList.remove("hidden");
-  } else {
-    el("game").classList.add("hidden");
-
-    if (p.length < 2) {
-      say("Warte auf mindestens einen weiteren Spieler.", true);
-    } else if (!p.every(x => x.is_ready)) {
-      say("Warte, bis alle bereit sind.", true);
-    } else {
-      say(host ? "Alle bereit! Du kannst starten." :
-        "Der Host kann jetzt starten.", true);
-    }
+  const decision=document.getElementById("decision");
+  if(isMyTurn&&gameState.pending_field!==null){
+    const property=properties.find(p=>p.field_index===gameState.pending_field);
+    decision.classList.remove("hidden");
+    document.getElementById("decisionTitle").textContent="Grundstück kaufen?";
+    document.getElementById("decisionText").textContent=
+      property?`${property.property_name} kostet ${property.price} $. Die Miete beträgt ${property.rent} $.`:"Grundstück gefunden.";
+  }else{
+    decision.classList.add("hidden");
   }
 }
 
-// LOBBY ÖFFNEN
-
-async function openLobby(code) {
-  const { data: l, error } = await db
-    .from("lobbies")
-    .select("id,code,host_id,max_players,status")
-    .eq("code", code)
-    .single();
-
-  if (error) throw error;
-
-  lobby = l;
-
-  el("setup").classList.add("hidden");
-  el("room").classList.remove("hidden");
-
-  if (channel) await db.removeChannel(channel);
-
-  channel = db.channel("lobby-" + l.id)
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "players",
-        filter: "lobby_id=eq." + l.id
-      },
-      () => updateLobby().catch(e => say(e.message, true))
-    )
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "lobbies",
-        filter: "id=eq." + l.id
-      },
-      () => updateLobby().catch(e => say(e.message, true))
-    )
-    .subscribe();
-
-  await updateLobby();
+function boardCoordinates(index){
+  if(index<=8)return [index+1,1];
+  if(index<=15)return [9,index-7];
+  if(index<=24)return [25-index,9];
+  return [1,33-index];
 }
 
-// LOBBY ERSTELLEN
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
 
-el("create").onclick = async () => {
-  try {
-    if (!username()) throw Error("Bitte gib einen Spielernamen ein.");
+async function rollDice(){
+  if(busy)return;
+  busy=true;
+  message("gameStatus","Würfel wird geworfen …");
 
-    el("create").disabled = true;
-    say("Erstelle Lobby …");
+  const {data,error}=await db.rpc("metropolis_roll_dice",{
+    p_lobby_id:lobby.id
+  });
 
-    await login();
-
-    const { data, error } = await db.rpc("create_lobby", {
-      p_username: username(),
-      p_max_players: Number(el("max").value)
-    });
-
-    if (error) throw error;
-
-    await openLobby(data);
-
-  } catch (e) {
-    say(e.message);
-  } finally {
-    el("create").disabled = false;
+  busy=false;
+  if(error){
+    message("gameStatus",error.message);
+    return;
   }
-};
 
-// LOBBY BEITRETEN
+  document.getElementById("dice").textContent=
+    ["","⚀","⚁","⚂","⚃","⚄","⚅"][data.dice]||"🎲";
 
-el("join").onclick = async () => {
-  try {
-    if (!username()) throw Error("Bitte gib einen Spielernamen ein.");
-
-    const code = el("codeInput").value.replace(/\D/g, "");
-
-    if (code.length !== 6) {
-      throw Error("Der Code muss 6 Ziffern haben.");
-    }
-
-    el("join").disabled = true;
-    say("Trete Lobby bei …");
-
-    await login();
-
-    const { error } = await db.rpc("join_lobby", {
-      p_code: code,
-      p_username: username()
-    });
-
-    if (error) throw error;
-
-    await openLobby(code);
-
-  } catch (e) {
-    say(e.message);
-  } finally {
-    el("join").disabled = false;
+  if(data.purchase_pending){
+    message("gameStatus",`Du bist auf ${data.property_name} gelandet.`);
+  }else if(data.rent_paid){
+    message("gameStatus",`Du hast ${data.rent_paid} $ Miete bezahlt.`);
+  }else{
+    message("gameStatus",`Du hast eine ${data.dice} gewürfelt.`);
   }
-};
 
-// BEREIT
+  await refreshAll();
+}
 
-el("ready").onclick = async () => {
-  try {
-    const { error } = await db.rpc("set_ready", {
-      p_lobby_id: lobby.id,
-      p_ready: !ready
-    });
+async function buyProperty(){
+  if(busy)return;
+  busy=true;
+  const {data,error}=await db.rpc("metropolis_buy_property",{
+    p_lobby_id:lobby.id
+  });
+  busy=false;
 
-    if (error) throw error;
-
-    await updateLobby();
-
-  } catch (e) {
-    say(e.message, true);
+  if(error){
+    message("gameStatus",error.message);
+    return;
   }
-};
 
-// SPIEL STARTEN
+  message("gameStatus",data.property_name+" gehört jetzt dir!");
+  await refreshAll();
+}
 
-el("start").onclick = async () => {
-  try {
-    const { error } = await db.rpc("start_lobby", {
-      p_lobby_id: lobby.id
-    });
+async function declineProperty(){
+  if(busy)return;
+  busy=true;
+  const {error}=await db.rpc("metropolis_decline_property",{
+    p_lobby_id:lobby.id
+  });
+  busy=false;
 
-    if (error) throw error;
-
-    await updateLobby();
-
-  } catch (e) {
-    say(e.message, true);
+  if(error){
+    message("gameStatus",error.message);
+    return;
   }
-};
 
-// LOBBY VERLASSEN
-
-el("leave").onclick = async () => {
-  if (channel) await db.removeChannel(channel);
-
-  channel = null;
-  lobby = null;
-  ready = false;
-
-  el("game").classList.add("hidden");
-  el("room").classList.add("hidden");
-  el("setup").classList.remove("hidden");
-
-  showStep("profileStep");
-
-  say("Du hast die Lobby-Ansicht verlassen.");
-};
-
-// VERBINDUNG
-
-login()
-  .then(() => say("Verbunden! Erstelle eine Stadt oder tritt einer bei."))
-  .catch(e => say("Verbindungsfehler: " + e.message));
-
+  message("gameStatus","Du hast das Grundstück abgelehnt.");
+  await refreshAll();
+}
 </script>
 </body>
 </html>
-
