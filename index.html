@@ -458,6 +458,7 @@ async function startGame(){
     return;
   }
   await refreshAll();
+}
 
 function showNotification(notification){
   const area=document.getElementById("notificationArea");
@@ -526,7 +527,8 @@ function subscribeLobby(){
 },payload=>{
   showNotification(payload.new);
 })
-.subscribe();   
+.subscribe();
+}
 
 function renderGame(){
   if(!gameState)return;
