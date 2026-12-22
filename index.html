@@ -12,22 +12,25 @@
 
 body {
   margin: 0;
-  padding: 25px;
+  padding: 20px;
   background: #0b1220;
   color: #edf4ff;
   font-family: Arial, sans-serif;
 }
 
-main { max-width: 650px; margin: auto; }
+main {
+  max-width: 1200px;
+  margin: auto;
+}
 
 header {
   text-align: center;
-  margin: 35px 0;
+  margin: 25px 0;
 }
 
 h1 {
-  font-size: clamp(38px, 9vw, 65px);
-  letter-spacing: 8px;
+  font-size: clamp(38px, 8vw, 65px);
+  letter-spacing: 7px;
   margin: 0;
   color: #5ce1b9;
 }
@@ -72,9 +75,8 @@ button:disabled {
   color: white;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
+.full { width: 100%; }
 
 .code {
   font-size: 38px;
@@ -89,6 +91,7 @@ button:disabled {
   border-bottom: 1px solid #38516f;
   display: flex;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .status {
@@ -99,42 +102,149 @@ button:disabled {
   color: #b9c9dd;
 }
 
-.full {
+/* SPIELBRETT */
+
+.game-panel {
+  margin-top: 25px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(65px, 1fr));
+  gap: 5px;
   width: 100%;
+  aspect-ratio: 1;
+  background: #091321;
+  padding: 8px;
+  border-radius: 16px;
+}
+
+.tile {
+  background: #1d3450;
+  border: 1px solid #45617d;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3px;
+  font-size: clamp(8px, 1.1vw, 13px);
+  font-weight: bold;
+  overflow: hidden;
+  position: relative;
+}
+
+.tile .number {
+  color: #a9bfd5;
+  font-size: 10px;
+}
+
+.tile .symbol {
+  font-size: clamp(15px, 2vw, 24px);
+  margin: 3px;
+}
+
+.tile.property { border-top: 5px solid #36b9a0; }
+.tile.event { background: #49365e; }
+.tile.special { background: #73512c; }
+.tile.start { background: #176b58; }
+
+.tile.active {
+  outline: 3px solid #5ce1b9;
+  box-shadow: 0 0 15px #5ce1b9;
+}
+
+.token {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  font-size: 18px;
+}
+
+.board-center {
+  grid-column: 2 / 9;
+  grid-row: 2 / 9;
+  background: radial-gradient(circle, #203b59, #101e31);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 12px;
+}
+
+.board-center h2 {
+  color: #5ce1b9;
+  font-size: clamp(18px, 3vw, 35px);
+  letter-spacing: 3px;
+}
+
+.dice {
+  font-size: 55px;
+  margin: 10px;
+}
+
+.resources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.resource {
+  background: #0b1628;
+  border: 1px solid #45617d;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 13px;
 }
 
 @media (max-width: 600px) {
-  body { padding: 12px; }
-  main { width: 100%; }
-  header { margin: 20px 0; }
+  body { padding: 8px; }
+
+  .panel { padding: 14px; }
 
   h1 {
-    font-size: 38px;
+    font-size: 36px;
     letter-spacing: 4px;
-  }
-
-  .panel {
-    padding: 16px;
-    margin: 12px 0;
-  }
-
-  input, select {
-    width: 100%;
-    min-height: 52px;
-    font-size: 17px;
-    padding: 14px;
   }
 
   button {
     width: 100%;
-    min-height: 52px;
-    margin: 6px 0;
-    font-size: 16px;
+    min-height: 48px;
+    margin: 5px 0;
   }
 
   .code {
-    font-size: 32px;
+    font-size: 30px;
     letter-spacing: 6px;
+  }
+
+  .board {
+    gap: 2px;
+    padding: 4px;
+    grid-template-rows: repeat(9, minmax(35px, 1fr));
+  }
+
+  .tile {
+    border-radius: 4px;
+    padding: 1px;
+  }
+
+  .tile .number { font-size: 8px; }
+  .tile .symbol { font-size: 14px; }
+  .token { font-size: 12px; }
+
+  .board-center { padding: 5px; }
+  .dice { font-size: 35px; }
+
+  .resource {
+    font-size: 10px;
+    padding: 5px;
   }
 }
 </style>
@@ -148,52 +258,28 @@ button:disabled {
   <p>Baue dein Imperium. Werde zur Nummer 1.</p>
 </header>
 
-<!-- SCHRITT 1: SPIELERPROFIL -->
+<!-- SPIELERPROFIL UND MENÜ -->
+
 <section class="panel" id="setup">
 
   <div id="profileStep">
     <h2>Spielerprofil</h2>
     <p>Wie möchtest du in METROPOLIS heißen?</p>
-
     <label>Dein Spielername</label>
-    <input
-      id="name"
-      type="text"
-      maxlength="18"
-      placeholder="CityBoss"
-      autocomplete="nickname"
-      autocapitalize="words"
-      enterkeyhint="done"
-    >
+    <input id="name" type="text" maxlength="18" placeholder="CityBoss">
 
-    <button id="profileNext" class="full">
-      Weiter →
-    </button>
+    <button id="profileNext" class="full">Weiter →</button>
   </div>
 
-  <!-- SCHRITT 2: SPIELMODUS -->
   <div id="modeStep" class="hidden">
     <h2>Was möchtest du machen?</h2>
-
-    <button id="chooseCreate" class="full">
-      🏙️ Neue Stadt gründen
-    </button>
-
-    <button id="chooseJoin" class="secondary full">
-      🔑 Einer Stadt beitreten
-    </button>
-
-    <button id="backProfile" class="secondary full">
-      ← Zurück zum Profil
-    </button>
+    <button id="chooseCreate" class="full">🏙️ Neue Stadt gründen</button>
+    <button id="chooseJoin" class="secondary full">🔑 Einer Stadt beitreten</button>
+    <button id="backProfile" class="secondary full">← Zurück</button>
   </div>
 
-  <!-- SCHRITT 3A: STADT GRÜNDEN -->
   <div id="createForm" class="hidden">
     <h2>Neue Stadt gründen</h2>
-
-    <p>Wie viele Spieler dürfen mitmachen?</p>
-
     <label>Maximale Spielerzahl</label>
     <select id="max">
       <option value="2">2 Spieler</option>
@@ -202,78 +288,65 @@ button:disabled {
       <option value="5">5 Spieler</option>
       <option value="6">6 Spieler</option>
     </select>
-
-    <button id="create" class="full">
-      Lobby erstellen
-    </button>
-
-    <button id="backCreate" class="secondary full">
-      ← Zurück
-    </button>
+    <button id="create" class="full">Lobby erstellen</button>
+    <button id="backCreate" class="secondary full">← Zurück</button>
   </div>
 
-  <!-- SCHRITT 3B: STADT BETRETEN -->
   <div id="joinForm" class="hidden">
     <h2>Stadt betreten</h2>
-
     <p>Gib den sechsstelligen Lobby-Code ein.</p>
-
     <label>Lobby-Code</label>
-    <input
-      id="codeInput"
-      type="text"
-      maxlength="6"
-      placeholder="123456"
-      inputmode="numeric"
-      pattern="[0-9]*"
-      enterkeyhint="done"
-    >
-
-    <button id="join" class="secondary full">
-      Beitreten
-    </button>
-
-    <button id="backJoin" class="secondary full">
-      ← Zurück
-    </button>
+    <input id="codeInput" type="text" maxlength="6" placeholder="123456" inputmode="numeric">
+    <button id="join" class="secondary full">Beitreten</button>
+    <button id="backJoin" class="secondary full">← Zurück</button>
   </div>
 
-  <div class="status" id="status">
-    Verbinde …
-  </div>
-
+  <div class="status" id="status">Verbinde …</div>
 </section>
 
-<!-- SCHRITT 4: LOBBY -->
+<!-- LOBBY -->
+
 <section class="panel hidden" id="room">
-
   <h2>Deine Lobby</h2>
-
   <p>Teile diesen Code mit deinen Freunden:</p>
-
   <div class="code" id="code">------</div>
-
   <p id="info"></p>
 
   <h3>Spieler</h3>
   <div id="players"></div>
 
-  <button id="ready" class="secondary full">
-    Bereit machen
-  </button>
+  <button id="ready" class="secondary full">Bereit machen</button>
+  <button id="start" class="hidden full">Spiel starten</button>
 
-  <button id="start" class="hidden full">
-    Spiel starten
-  </button>
+  <div class="status" id="roomStatus">Warte auf Spieler …</div>
+  <button id="leave" class="secondary full">Lobby verlassen</button>
+</section>
 
-  <div class="status" id="roomStatus">
-    Warte auf Spieler …
+<!-- SPIELBRETT -->
+
+<section class="panel game-panel hidden" id="game">
+  <h2>🏙️ METROPOLIS – Das Spielfeld</h2>
+  <p id="turnInfo">Dein Zug</p>
+
+  <div class="board" id="board">
+
+    <div class="board-center">
+      <h2>METROPOLIS</h2>
+      <p>Baue dein Imperium.</p>
+
+      <div class="dice" id="dice">🎲</div>
+      <button id="rollDice">Würfeln</button>
+      <p id="moveInfo">Warte auf deinen ersten Wurf.</p>
+
+      <div class="resources">
+        <div class="resource">🪵 Holz: 0</div>
+        <div class="resource">🔩 Stahl: 0</div>
+        <div class="resource">⚡ Energie: 0</div>
+        <div class="resource">💰 Geld: 1500</div>
+      </div>
+    </div>
+
   </div>
-
-  <button id="leave" class="secondary full">
-    Lobby verlassen
-  </button>
-
 </section>
 
 </main>
@@ -295,7 +368,7 @@ const say = (t, room = false) =>
 
 const username = () => el("name").value.trim();
 
-// MENÜSTEUERUNG
+// MENÜ
 
 function showStep(step) {
   ["profileStep", "modeStep", "createForm", "joinForm"]
@@ -323,17 +396,9 @@ el("chooseJoin").onclick = () => {
   say("Gib den Lobby-Code ein.");
 };
 
-el("backProfile").onclick = () => {
-  showStep("profileStep");
-};
-
-el("backCreate").onclick = () => {
-  showStep("modeStep");
-};
-
-el("backJoin").onclick = () => {
-  showStep("modeStep");
-};
+el("backProfile").onclick = () => showStep("profileStep");
+el("backCreate").onclick = () => showStep("modeStep");
+el("backJoin").onclick = () => showStep("modeStep");
 
 // ANMELDUNG
 
@@ -366,6 +431,125 @@ function escapeText(s) {
     "'": "&#39;"
   }[c]));
 }
+
+// SPIELBRETT
+
+const fields = [
+  ["START", "🏁", "start"],
+  ["Hafenviertel", "🏠", "property"],
+  ["Ereignis", "❓", "event"],
+  ["Parkallee", "🌳", "property"],
+  ["Stahlwerk", "🔩", "property"],
+  ["Marktplatz", "🏪", "special"],
+  ["Technologiepark", "💻", "property"],
+  ["Ereignis", "❓", "event"],
+  ["Innenstadt", "🏙️", "property"],
+  ["Bahnhof", "🚆", "special"],
+  ["Energiepark", "⚡", "property"],
+  ["Wohnviertel", "🏠", "property"],
+  ["Ereignis", "❓", "event"],
+  ["Bürozentrum", "🏢", "property"],
+  ["Baustelle", "🏗️", "special"],
+  ["Finanzviertel", "🏦", "property"],
+  ["Hafen", "🚢", "special"],
+  ["Industriegebiet", "🏭", "property"],
+  ["Ereignis", "❓", "event"],
+  ["Solarpark", "☀️", "property"],
+  ["Wohnpark", "🏘️", "property"],
+  ["Marktplatz", "🏪", "special"],
+  ["Wolkenkratzer", "🌆", "property"],
+  ["Ereignis", "❓", "event"],
+  ["Universität", "🎓", "property"],
+  ["Bahnhof", "🚆", "special"],
+  ["Geschäftsviertel", "🏬", "property"],
+  ["Forschungszentrum", "🔬", "property"],
+  ["Ereignis", "❓", "event"],
+  ["Kraftwerk", "⚡", "property"],
+  ["Flughafen", "✈️", "special"],
+  ["Luxusviertel", "💎", "property"]
+];
+
+let position = 0;
+
+function buildBoard() {
+  const board = el("board");
+  const positions = [];
+
+  // Obere Seite: 1–9
+  for (let col = 1; col <= 9; col++) {
+    positions.push([1, col]);
+  }
+
+  // Rechte Seite: 10–16
+  for (let row = 2; row <= 8; row++) {
+    positions.push([row, 9]);
+  }
+
+  // Untere Seite: 17–25
+  for (let col = 9; col >= 1; col--) {
+    positions.push([9, col]);
+  }
+
+  // Linke Seite: 26–32
+  for (let row = 8; row >= 2; row--) {
+    positions.push([row, 1]);
+  }
+
+  fields.forEach((field, i) => {
+    const tile = document.createElement("div");
+
+    tile.className = "tile " + field[2];
+    tile.style.gridRow = positions[i][0];
+    tile.style.gridColumn = positions[i][1];
+    tile.id = "field-" + i;
+
+    tile.innerHTML = `
+      <span class="number">${i + 1}</span>
+      <span class="symbol">${field[1]}</span>
+      <span>${field[0]}</span>
+      <span class="token hidden" id="token-${i}">🚗</span>
+    `;
+
+    board.appendChild(tile);
+  });
+
+  updateToken();
+}
+
+function updateToken() {
+  for (let i = 0; i < fields.length; i++) {
+    el("token-" + i).classList.add("hidden");
+    el("field-" + i).classList.remove("active");
+  }
+
+  el("token-" + position).classList.remove("hidden");
+  el("field-" + position).classList.add("active");
+
+  el("moveInfo").textContent =
+    "Du stehst auf Feld " + (position + 1) +
+    ": " + fields[position][0];
+}
+
+el("rollDice").onclick = () => {
+  const roll = Math.floor(Math.random() * 6) + 1;
+  const diceFaces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+  el("dice").textContent = diceFaces[roll - 1];
+
+  const oldPosition = position;
+  position = (position + roll) % 32;
+
+  if (position < oldPosition) {
+    el("moveInfo").textContent =
+      "Du hast START passiert!";
+  }
+
+  updateToken();
+  el("turnInfo").textContent =
+    "Du hast eine " + roll + " gewürfelt.";
+};
+
+buildBoard();
 
 // LOBBY AKTUALISIEREN
 
@@ -418,13 +602,19 @@ async function updateLobby() {
     l.status !== "waiting";
 
   if (l.status === "playing") {
-    say("Das Spiel wurde gestartet! Das Spielbrett folgt als nächster Entwicklungsschritt.", true);
-  } else if (p.length < 2) {
-    say("Warte auf mindestens einen weiteren Spieler.", true);
-  } else if (!p.every(x => x.is_ready)) {
-    say("Warte, bis alle bereit sind.", true);
+    say("METROPOLIS wurde gestartet!", true);
+    el("game").classList.remove("hidden");
   } else {
-    say(host ? "Alle bereit! Du kannst starten." : "Der Host kann jetzt starten.", true);
+    el("game").classList.add("hidden");
+
+    if (p.length < 2) {
+      say("Warte auf mindestens einen weiteren Spieler.", true);
+    } else if (!p.every(x => x.is_ready)) {
+      say("Warte, bis alle bereit sind.", true);
+    } else {
+      say(host ? "Alle bereit! Du kannst starten." :
+        "Der Host kann jetzt starten.", true);
+    }
   }
 }
 
@@ -472,7 +662,7 @@ async function openLobby(code) {
   await updateLobby();
 }
 
-// NEUE LOBBY ERSTELLEN
+// LOBBY ERSTELLEN
 
 el("create").onclick = async () => {
   try {
@@ -532,7 +722,7 @@ el("join").onclick = async () => {
   }
 };
 
-// BEREIT-MELDUNG
+// BEREIT
 
 el("ready").onclick = async () => {
   try {
@@ -576,6 +766,7 @@ el("leave").onclick = async () => {
   lobby = null;
   ready = false;
 
+  el("game").classList.add("hidden");
   el("room").classList.add("hidden");
   el("setup").classList.remove("hidden");
 
