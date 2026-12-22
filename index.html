@@ -82,6 +82,86 @@ button:disabled{opacity:.4;cursor:not-allowed}
   .center h2{font-size:20px}
   #dice{font-size:42px}
 }
+
+/* Namensschilder über den Autos */
+.token-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+
+.token-name{
+  background:#101827;
+  color:#ffffff;
+  border:1px solid #55d6be;
+  border-radius:5px;
+  padding:2px 4px;
+  font-size:9px;
+  font-weight:bold;
+  max-width:75px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.token{
+  display:inline-block;
+}
+
+/* Mietbenachrichtigungen */
+#notificationArea{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:min(340px,calc(100vw - 36px));
+}
+
+.rent-notification{
+  padding:15px;
+  border-radius:12px;
+  color:white;
+  box-shadow:0 5px 20px #0008;
+  animation:notification-in .3s ease-out;
+}
+
+.rent-notification strong{
+  display:block;
+  font-size:17px;
+  margin-bottom:6px;
+}
+
+.rent-notification small{
+  display:block;
+  margin-top:7px;
+  opacity:.8;
+}
+
+.rent-notification.paid{
+  background:#a83232;
+  border:1px solid #ff7777;
+}
+
+.rent-notification.received{
+  background:#187b50;
+  border:1px solid #55d6a0;
+}
+
+.notification-hide{
+  opacity:0;
+  transform:translateX(30px);
+  transition:.4s;
+}
+
+@keyframes notification-in{
+  from{opacity:0;transform:translateX(30px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
 </style>
 </head>
 
@@ -148,6 +228,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </div>
   <p id="gameStatus" class="status"></p>
 </section>
+ <div id="notificationArea"></div> 
 </main>
 
 <script>
@@ -377,6 +458,33 @@ async function startGame(){
     return;
   }
   await refreshAll();
+
+function showNotification(notification){
+  const area=document.getElementById("notificationArea");
+  const toast=document.createElement("div");
+
+  const paid=notification.notification_type==="rent_paid";
+
+  toast.className="rent-notification "+(paid?"paid":"received");
+
+  const title=document.createElement("strong");
+  title.textContent=paid?"Miete bezahlt":"Miete kassiert!";
+
+  const text=document.createElement("div");
+  text.textContent=paid
+    ?`Du hast ${notification.amount} $ Miete an ${notification.other_player_name} bezahlt.`
+    :`Du hast ${notification.amount} $ Miete von ${notification.other_player_name} kassiert!`;
+
+  const property=document.createElement("small");
+  property.textContent="Grundstück: "+notification.property_name;
+
+  toast.append(title,text,property);
+  area.appendChild(toast);
+
+  setTimeout(()=>{
+    toast.classList.add("notification-hide");
+    setTimeout(()=>toast.remove(),400);
+  },5000);
 }
 
 function subscribeLobby(){
@@ -406,12 +514,19 @@ function subscribeLobby(){
       event:"*",schema:"public",table:"metropolis_game_players",
       filter:"lobby_id=eq."+lobby.id
     },refreshAll)
-    .on("postgres_changes",{
-      event:"*",schema:"public",table:"metropolis_properties",
-      filter:"lobby_id=eq."+lobby.id
-    },refreshAll)
-    .subscribe();
-}
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"metropolis_properties",
+  filter:"lobby_id=eq."+lobby.id
+},refreshAll)
+.on("postgres_changes",{
+  event:"INSERT",
+  schema:"public",
+  table:"metropolis_notifications",
+  filter:"user_id=eq."+user.id
+},payload=>{
+  showNotification(payload.new);
+})
+.subscribe();   
 
 function renderGame(){
   if(!gameState)return;
@@ -447,13 +562,25 @@ function renderGame(){
     const tokens=document.createElement("div");
     tokens.className="tokens";
 
-    gamePlayers.filter(p=>p.position===index).forEach(p=>{
-      const token=document.createElement("span");
-      token.className="token";
-      token.textContent=emojis[p.turn_order-1]||"🚗";
-      token.title=lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
-      tokens.appendChild(token);
-    });
+gamePlayers.filter(p=>p.position===index).forEach(p=>{
+  const playerName=
+    lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
+
+  const wrapper=document.createElement("div");
+  wrapper.className="token-wrap";
+
+  const label=document.createElement("span");
+  label.className="token-name";
+  label.textContent=playerName;
+
+  const token=document.createElement("span");
+  token.className="token";
+  token.textContent=emojis[p.turn_order-1]||"🚗";
+  token.title=playerName;
+
+  wrapper.append(label,token);
+  tokens.appendChild(wrapper);
+});
 
     const property=properties.find(p=>p.field_index===index);
     if(property&&property.owner_user_id){
@@ -567,17 +694,17 @@ async function buyProperty(){
 async function declineProperty(){
   if(busy)return;
   busy=true;
+
   const {error}=await db.rpc("metropolis_decline_property",{
     p_lobby_id:lobby.id
   });
+
   busy=false;
 
   if(error){
     message("gameStatus",error.message);
     return;
-    message("gameStatus","Du hast das Grundstück abgelehnt.");
-  await refreshAll();
-}
+  }
 
   message("gameStatus","Du hast das Grundstück abgelehnt.");
   await refreshAll();
