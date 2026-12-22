@@ -36,8 +36,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .status{color:#a9bdd3;min-height:24px}
 #lobbyCode{font-size:30px;letter-spacing:5px;color:#ffd166}
 #playersList{padding-left:20px;line-height:2}
+
 #board{
-  display:grid;grid-template-columns:repeat(9,minmax(65px,1fr));
+  display:grid;
+  grid-template-columns:repeat(9,minmax(65px,1fr));
   grid-template-rows:repeat(9,minmax(75px,auto));
   gap:4px;margin-top:18px
 }
@@ -49,10 +51,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 }
 .tile .tile-name{font-weight:bold;font-size:11px}
 .tile .tile-price{color:#ffd166}
-.tile .tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.tile .tokens{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:2px
+}
 .token{
   font-size:20px;background:#101827;border-radius:50%;
-  padding:2px;line-height:1.2
+  padding:2px;line-height:1.2;display:inline-block
 }
 .center{
   grid-column:2/9;grid-row:2/9;background:#17263a;
@@ -72,128 +76,86 @@ button:disabled{opacity:.4;cursor:not-allowed}
   border-bottom:1px solid #354760;padding:7px
 }
 .owned{border:2px solid #ffd166}
+
+.token-wrap{
+  display:flex;flex-direction:column;
+  align-items:center;gap:2px
+}
+.token-name{
+  background:#101827;color:#fff;
+  border:1px solid #55d6be;border-radius:5px;
+  padding:2px 4px;font-size:9px;font-weight:bold;
+  max-width:75px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap
+}
+
+/* Mietbenachrichtigungen */
+#notificationArea{
+  position:fixed;right:18px;bottom:18px;
+  z-index:9999;display:flex;flex-direction:column;
+  gap:10px;width:min(340px,calc(100vw - 36px))
+}
+.rent-notification{
+  padding:15px;border-radius:12px;color:white;
+  box-shadow:0 5px 20px #0008;
+  animation:notification-in .3s ease-out
+}
+.rent-notification strong{
+  display:block;font-size:17px;margin-bottom:6px
+}
+.rent-notification small{
+  display:block;margin-top:7px;opacity:.8
+}
+.rent-notification.paid{
+  background:#a83232;border:1px solid #ff7777
+}
+.rent-notification.received{
+  background:#187b50;border:1px solid #55d6a0
+}
+.notification-hide{
+  opacity:0;transform:translateX(30px);transition:.4s
+}
+@keyframes notification-in{
+  from{opacity:0;transform:translateX(30px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+/* Ressourcen */
+.resource-dashboard{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;margin:15px 0
+}
+.resource-card{
+  background:#263b53;border:1px solid #49617d;
+  border-radius:12px;padding:12px;text-align:center
+}
+.resource-card strong{
+  display:block;margin-bottom:8px
+}
+.resource-card .amount{
+  font-size:25px;font-weight:bold;color:#55d6be
+}
+.resource-card small{
+  display:block;color:#ffd166;margin-top:5px
+}
+
 @media(max-width:700px){
   body{padding:7px}
   h1{font-size:30px}
-  #board{grid-template-columns:repeat(9,minmax(38px,1fr));gap:2px}
+  #board{
+    grid-template-columns:repeat(9,minmax(38px,1fr));
+    gap:2px
+  }
   .tile{padding:2px;font-size:9px;min-height:65px}
   .tile .tile-name{font-size:9px}
   .token{font-size:14px}
   .center h2{font-size:20px}
   #dice{font-size:42px}
 }
-
-/* Namensschilder über den Autos */
-.token-wrap{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:2px;
-}
-
-.token-name{
-  background:#101827;
-  color:#ffffff;
-  border:1px solid #55d6be;
-  border-radius:5px;
-  padding:2px 4px;
-  font-size:9px;
-  font-weight:bold;
-  max-width:75px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.token{
-  display:inline-block;
-}
-
-/* Mietbenachrichtigungen */
-#notificationArea{
-  position:fixed;
-  right:18px;
-  bottom:18px;
-  z-index:9999;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  width:min(340px,calc(100vw - 36px));
-}
-
-.rent-notification{
-  padding:15px;
-  border-radius:12px;
-  color:white;
-  box-shadow:0 5px 20px #0008;
-  animation:notification-in .3s ease-out;
-}
-
-.rent-notification strong{
-  display:block;
-  font-size:17px;
-  margin-bottom:6px;
-}
-
-.rent-notification small{
-  display:block;
-  margin-top:7px;
-  opacity:.8;
-}
-
-.rent-notification.paid{
-  background:#a83232;
-  border:1px solid #ff7777;
-}
-
-.rent-notification.received{
-  background:#187b50;
-  border:1px solid #55d6a0;
-}
-
-.notification-hide{
-  opacity:0;
-  transform:translateX(30px);
-  transition:.4s;
-}
-
-@keyframes notification-in{
-  from{opacity:0;transform:translateX(30px)}
-  to{opacity:1;transform:translateX(0)}
-}
- 
-.resource-dashboard{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-  margin:15px 0;
-}
-.resource-card{
-  background:#263b53;
-  border:1px solid #49617d;
-  border-radius:12px;
-  padding:12px;
-  text-align:center;
-}
-.resource-card strong{
-  display:block;
-  margin-bottom:8px;
-}
-.resource-card .amount{
-  font-size:25px;
-  font-weight:bold;
-  color:#55d6be;
-}
-.resource-card small{
-  display:block;
-  color:#ffd166;
-  margin-top:5px;
-}
 @media(max-width:600px){
   .resource-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-</style>
-
 </style>
 </head>
 
@@ -251,17 +213,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <strong id="turnInfo">Warte auf Spielstand …</strong>
     <strong id="turnNumber"></strong>
   </div>
+
   <div id="board"></div>
+
   <div id="resourceDashboard" class="resource-dashboard"></div>
+
   <div id="decision" class="hidden">
     <h3 id="decisionTitle">Grundstück kaufen?</h3>
     <p id="decisionText"></p>
     <button onclick="buyProperty()">Kaufen</button>
     <button class="secondary" onclick="declineProperty()">Ablehnen</button>
   </div>
+
   <p id="gameStatus" class="status"></p>
 </section>
- <div id="notificationArea"></div> 
+
+<div id="notificationArea"></div>
 </main>
 
 <script>
@@ -335,6 +302,7 @@ function showCreate(){
   document.getElementById("createArea").classList.remove("hidden");
   document.getElementById("joinArea").classList.add("hidden");
 }
+
 function showJoin(){
   document.getElementById("joinArea").classList.remove("hidden");
   document.getElementById("createArea").classList.add("hidden");
@@ -346,6 +314,7 @@ async function createLobby(){
     p_username:username,
     p_max_players:Number(document.getElementById("maxPlayers").value)
   });
+
   if(error){
     message("menuStatus",error.message);
     return;
@@ -360,11 +329,13 @@ async function createLobby(){
     message("menuStatus","Lobby erstellt, aber konnte nicht geladen werden: "+result.error.message);
     return;
   }
+
   await openLobby(result.data);
 }
 
 async function joinLobby(){
   const code=document.getElementById("joinCode").value.trim();
+
   if(!/^\d{6}$/.test(code)){
     message("menuStatus","Bitte gib einen 6-stelligen Code ein.");
     return;
@@ -375,6 +346,7 @@ async function joinLobby(){
     p_code:code,
     p_username:username
   });
+
   if(error){
     message("menuStatus",error.message);
     return;
@@ -396,6 +368,7 @@ async function joinLobby(){
     message("menuStatus",result.error.message);
     return;
   }
+
   await openLobby(result.data);
 }
 
@@ -409,6 +382,7 @@ async function openLobby(data){
 
 async function refreshAll(){
   if(!lobby)return;
+
   await loadLobbyPlayers();
 
   const state=await db.from("metropolis_game_state")
@@ -425,28 +399,17 @@ async function refreshAll(){
     .select("*").eq("lobby_id",lobby.id);
 
   if(!pr.error)properties=pr.data||[];
-  
- const pr=await db.from("metropolis_properties")
-  .select("*").eq("lobby_id",lobby.id);
 
-if(!pr.error)properties=pr.data||[];
+  // Ressourcen laden
+  const res=await db.from("metropolis_game_resources")
+    .select("resource_type, amount, pending_amount")
+    .eq("lobby_id",lobby.id)
+    .eq("user_id",user.id);
 
-// Ressourcen laden
-const res = await db.from("metropolis_game_resources")
-  .select("resource_type, amount, pending_amount")
-  .eq("lobby_id", lobby.id)
-  .eq("user_id", user.id);
+  if(!res.error){
+    resources=res.data||[];
+  }
 
-if(!res.error){
-  resources = res.data || [];
-}
-
-if(lobby.status==="playing"){
-  show("gamePanel");
-  renderGame();
-}else{
-  show("lobbyPanel");
-}
   if(lobby.status==="playing"){
     show("gamePanel");
     renderGame();
@@ -478,40 +441,50 @@ function renderLobby(){
   lobbyPlayers.forEach(p=>{
     const row=document.createElement("div");
     row.className="player-row";
+
     const name=document.createElement("span");
     name.textContent=p.username+(p.user_id===lobby.host_id?" (Host)":"");
+
     const ready=document.createElement("strong");
     ready.textContent=p.is_ready?"Bereit ✓":"Noch nicht bereit";
+
     row.append(name,ready);
     list.appendChild(row);
   });
 
   const me=lobbyPlayers.find(p=>p.user_id===user.id);
+
   document.getElementById("readyButton").textContent=
     me&&me.is_ready?"Nicht mehr bereit":"Bereit machen";
 
   const allReady=lobbyPlayers.length>=2&&lobbyPlayers.every(p=>p.is_ready);
   const isHost=lobby.host_id===user.id;
+
   document.getElementById("startButton").classList.toggle("hidden",!isHost||!allReady);
 }
 
 async function toggleReady(){
   const me=lobbyPlayers.find(p=>p.user_id===user.id);
+
   const {error}=await db.rpc("set_ready",{
     p_lobby_id:lobby.id,
     p_ready:!(me&&me.is_ready)
   });
+
   if(error)message("lobbyStatus",error.message);
   else await refreshAll();
 }
 
 async function startGame(){
   message("lobbyStatus","Spiel wird gestartet …");
+
   const {error}=await db.rpc("start_lobby",{p_lobby_id:lobby.id});
+
   if(error){
     message("lobbyStatus",error.message);
     return;
   }
+
   await refreshAll();
 }
 
@@ -520,7 +493,6 @@ function showNotification(notification){
   const toast=document.createElement("div");
 
   const paid=notification.notification_type==="rent_paid";
-
   toast.className="rent-notification "+(paid?"paid":"received");
 
   const title=document.createElement("strong");
@@ -555,8 +527,9 @@ function subscribeLobby(){
       event:"*",schema:"public",table:"lobbies",
       filter:"id=eq."+lobby.id
     },async()=>{
-      const result=await db.from("lobbies").select("*")
-        .eq("id",lobby.id).single();
+      const result=await db.from("lobbies")
+        .select("*").eq("id",lobby.id).single();
+
       if(!result.error){
         lobby=result.data;
         await refreshAll();
@@ -570,35 +543,34 @@ function subscribeLobby(){
       event:"*",schema:"public",table:"metropolis_game_players",
       filter:"lobby_id=eq."+lobby.id
     },refreshAll)
- .on("postgres_changes",{
-  event:"*",schema:"public",table:"metropolis_properties",
-  filter:"lobby_id=eq."+lobby.id
-},refreshAll)
-.on("postgres_changes",{
-  event:"INSERT",
-  schema:"public",
-  table:"metropolis_notifications",
-  filter:"user_id=eq."+user.id
-},payload=>{
-  showNotification(payload.new);
-})
-.subscribe();
+    .on("postgres_changes",{
+      event:"*",schema:"public",table:"metropolis_properties",
+      filter:"lobby_id=eq."+lobby.id
+    },refreshAll)
+    .on("postgres_changes",{
+      event:"INSERT",schema:"public",table:"metropolis_notifications",
+      filter:"user_id=eq."+user.id
+    },payload=>{
+      showNotification(payload.new);
+    })
+    .subscribe();
 }
-function renderResources(){
-  const dashboard = document.getElementById("resourceDashboard");
-  if(!dashboard) return;
 
-  const types = [
-    {id:"getreide", name:"🌾 Getreide"},
-    {id:"holz", name:"🪵 Holz"},
-    {id:"stahl", name:"⚙️ Stahl"},
-    {id:"energie", name:"⚡ Energie"}
+function renderResources(){
+  const dashboard=document.getElementById("resourceDashboard");
+  if(!dashboard)return;
+
+  const types=[
+    {id:"getreide",name:"🌾 Getreide"},
+    {id:"holz",name:"🪵 Holz"},
+    {id:"stahl",name:"⚙️ Stahl"},
+    {id:"energie",name:"⚡ Energie"}
   ];
 
-  dashboard.innerHTML = types.map(type => {
-    const resource = resources.find(r => r.resource_type === type.id);
-    const amount = resource?.amount || 0;
-    const pending = resource?.pending_amount || 0;
+  dashboard.innerHTML=types.map(type=>{
+    const resource=resources.find(r=>r.resource_type===type.id);
+    const amount=resource?.amount||0;
+    const pending=resource?.pending_amount||0;
 
     return `
       <div class="resource-card">
@@ -609,15 +581,24 @@ function renderResources(){
     `;
   }).join("");
 }
+
 function renderGame(){
   if(!gameState)return;
+
   renderResources();
 
-  const current=gamePlayers.find(p=>p.user_id===gameState.current_turn_user_id);
+  const current=gamePlayers.find(
+    p=>p.user_id===gameState.current_turn_user_id
+  );
+
   const isMyTurn=gameState.current_turn_user_id===user.id;
 
   document.getElementById("turnInfo").textContent=
-    current?(isMyTurn?"Du bist an der Reihe!":"Am Zug: "+(lobbyPlayers.find(p=>p.user_id===current.user_id)?.username||"Spieler")):"Spiel lädt …";
+    current
+      ?(isMyTurn
+        ?"Du bist an der Reihe!"
+        :"Am Zug: "+(lobbyPlayers.find(p=>p.user_id===current.user_id)?.username||"Spieler"))
+      :"Spiel lädt …";
 
   document.getElementById("turnNumber").textContent=
     "Runde "+gameState.turn_number;
@@ -644,32 +625,35 @@ function renderGame(){
     const tokens=document.createElement("div");
     tokens.className="tokens";
 
-gamePlayers.filter(p=>p.position===index).forEach(p=>{
-  const playerName=
-    lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
+    gamePlayers.filter(p=>p.position===index).forEach(p=>{
+      const playerName=
+        lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
 
-  const wrapper=document.createElement("div");
-  wrapper.className="token-wrap";
+      const wrapper=document.createElement("div");
+      wrapper.className="token-wrap";
 
-  const label=document.createElement("span");
-  label.className="token-name";
-  label.textContent=playerName;
+      const label=document.createElement("span");
+      label.className="token-name";
+      label.textContent=playerName;
 
-  const token=document.createElement("span");
-  token.className="token";
-  token.textContent=emojis[p.turn_order-1]||"🚗";
-  token.title=playerName;
+      const token=document.createElement("span");
+      token.className="token";
+      token.textContent=emojis[p.turn_order-1]||"🚗";
+      token.title=playerName;
 
-  wrapper.append(label,token);
-  tokens.appendChild(wrapper);
-});
+      wrapper.append(label,token);
+      tokens.appendChild(wrapper);
+    });
 
     const property=properties.find(p=>p.field_index===index);
+
     if(property&&property.owner_user_id){
       tile.classList.add("owned");
+
       const owner=document.createElement("small");
       owner.textContent="Besitzer: "+
         (lobbyPlayers.find(p=>p.user_id===property.owner_user_id)?.username||"Spieler");
+
       tile.appendChild(owner);
     }
 
@@ -683,6 +667,7 @@ gamePlayers.filter(p=>p.position===index).forEach(p=>{
   board.appendChild(center);
 
   const info=document.getElementById("gameInfo");
+
   info.innerHTML=gamePlayers.map(p=>{
     const n=lobbyPlayers.find(x=>x.user_id===p.user_id)?.username||"Spieler";
     return `<div>${escapeHtml(n)}: ${p.money} $</div>`;
@@ -693,12 +678,18 @@ gamePlayers.filter(p=>p.position===index).forEach(p=>{
   rollButton.textContent=isMyTurn?"WÜRFELN":"WARTEN …";
 
   const decision=document.getElementById("decision");
+
   if(isMyTurn&&gameState.pending_field!==null){
-    const property=properties.find(p=>p.field_index===gameState.pending_field);
+    const property=properties.find(
+      p=>p.field_index===gameState.pending_field
+    );
+
     decision.classList.remove("hidden");
     document.getElementById("decisionTitle").textContent="Grundstück kaufen?";
     document.getElementById("decisionText").textContent=
-      property?`${property.property_name} kostet ${property.price} $. Die Miete beträgt ${property.rent} $.`:"Grundstück gefunden.";
+      property
+        ?`${property.property_name} kostet ${property.price} $. Die Miete beträgt ${property.rent} $.`
+        :"Grundstück gefunden.";
   }else{
     decision.classList.add("hidden");
   }
@@ -719,6 +710,7 @@ function escapeHtml(text){
 
 async function rollDice(){
   if(busy)return;
+
   busy=true;
   message("gameStatus","Würfel wird geworfen …");
 
@@ -737,12 +729,12 @@ async function rollDice(){
   await refreshAll();
 
   const faces=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
   document.getElementById("dice").textContent=
     faces[data.dice1]+" + "+faces[data.dice2];
 
   if(data.status==="purchase"){
-    message("gameStatus",
-      `Du bist auf ${data.property_name} gelandet!`);
+    message("gameStatus",`Du bist auf ${data.property_name} gelandet!`);
   }else{
     message("gameStatus",
       `Du hast ${data.dice1+data.dice2} gewürfelt. Dein Zug ist beendet.`);
@@ -751,6 +743,7 @@ async function rollDice(){
 
 async function buyProperty(){
   if(busy)return;
+
   busy=true;
 
   const property=properties.find(
@@ -773,8 +766,10 @@ async function buyProperty(){
 
   await refreshAll();
 }
+
 async function declineProperty(){
   if(busy)return;
+
   busy=true;
 
   const {error}=await db.rpc("metropolis_decline_property",{
